@@ -22,6 +22,7 @@ export class ScanController {
         );
     }
 
+
     @Get(':target')
     scan(@Param('target') target: string) {
         return this.scanService.scan(target);
