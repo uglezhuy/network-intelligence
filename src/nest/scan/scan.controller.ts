@@ -1,4 +1,4 @@
-import { Controller, Get, Param } from '@nestjs/common';
+import {Controller, Get, Param, Query} from '@nestjs/common';
 import { ScanService } from './scan.service.js';
 
 @Controller('scan')
@@ -12,11 +12,13 @@ export class ScanController {
         @Param('target') target: string,
         @Param('userId') userId: string,
         @Param('platform') platform: string,
-    ) {
+        @Query('includeSubdomains') includeSubdomains: string,
+        ) {
         return this.scanService.scan(
             target,
             Number(userId),
             platform,
+            includeSubdomains === 'true',
         );
     }
 

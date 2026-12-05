@@ -22,7 +22,7 @@ function ScanPage({ page }: ScanPageProps) {
     console.log("Сканирование URL:", URL);
 
     const response = await fetch(
-      `${API_BASE}/api/scan/${URL}/${TEST_USER_ID}/${TEST_PLATFORM}`,
+      `${API_BASE}/api/scan/${URL}/${TEST_USER_ID}/${TEST_PLATFORM}?includeSubdomains=${includeSubdomains}`,
     );
 
     const data = await response.json();

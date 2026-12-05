@@ -13,6 +13,7 @@ export class ScanService {
         target: string,
         userId?: number,
         platform?: string,
+        includeSubdomains?:boolean
     ) {
         if (!target || !target.trim()) {
             throw new BadRequestException('URL/IP отсутствует');
@@ -56,31 +57,37 @@ export class ScanService {
 
         let subdomains: Awaited<ReturnType<typeof analyzersAPICrt>> | null = null;
         let subdomainsError: string | null = null;
-        console.log('Сохраняем поддомены');
-        try {
+        if (includeSubdomains) {
+            console.log('саннн полмленов рабаоте!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!');
 
-            subdomains = await analyzersAPICrt(url.hostname);
+            console.log('Сохраняем поддомены');
+            try {
 
-            await this.prisma.scans.create({
-                data: {
-                    target: url.hostname,
-                    data: JSON.parse(JSON.stringify(subdomains)),
-                    telegram_user_id: userId != null ? BigInt(userId) : null,
-                    platform: platform ?? null,
-                },
-            });
+                subdomains = await analyzersAPICrt(url.hostname);
 
-        } catch (error) {
-            subdomainsError =
-                error instanceof Error
-                    ? error.message
-                    : String(error);
+                await this.prisma.scans.create({
+                    data: {
+                        target: url.hostname,
+                        data: JSON.parse(JSON.stringify(subdomains)),
+                        telegram_user_id: userId != null ? BigInt(userId) : null,
+                        platform: platform ?? null,
+                    },
+                });
 
-            console.error(
-                'Ошибка сканирования поддоменов:',
-                subdomainsError,
-            );
+            } catch (error) {
+                subdomainsError =
+                    error instanceof Error
+                        ? error.message
+                        : String(error);
+
+                console.error(
+                    'Ошибка сканирования поддоменов:',
+                    subdomainsError,
+                );
+            }
         }
+        else             console.log('Скан НЕЕЕЕЕ !!!!!!!!!!!поддомены');
+
 
         return {
             scan,
