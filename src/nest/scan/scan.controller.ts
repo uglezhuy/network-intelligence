@@ -20,6 +20,7 @@ export class ScanController {
             platform,
             includeSubdomains === 'true',
         );
+
     }
 
 
