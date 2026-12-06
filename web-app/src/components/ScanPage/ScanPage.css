@@ -1,0 +1,27 @@
+.scan-page {
+    padding: 20px;
+}
+
+.scan-form {
+    padding: 15px;
+    border: 1px solid #ddd;
+    margin-bottom: 20px;
+}
+
+.scan-input {
+    padding: 10px;
+    margin: 10px 0;
+    border: 1px solid #ddd;
+}
+
+.scan-checkbox {
+    display: block;
+    margin-bottom: 10px;
+}
+
+.scan-button {
+    padding: 10px;
+    background: #2563eb;
+    color: white;
+    border: none;
+}

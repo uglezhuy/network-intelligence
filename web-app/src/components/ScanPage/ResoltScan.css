@@ -1,0 +1,29 @@
+.scan-result {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 15px;
+    color: #000;
+}
+
+.scan-result-card {
+    padding: 15px;
+    border: 1px solid #ddd;
+    border-radius: 5px;
+}
+
+.scan-result-card h2 {
+    margin-top: 0;
+}
+
+.scan-result pre {
+    padding: 10px;
+    border: 1px solid #ddd;
+    overflow-x: auto;
+}
+
+.scan-result button {
+    padding: 10px;
+    background: #2563eb;
+    color: white;
+    border: none;
+}

@@ -1,0 +1,62 @@
+
+.dashboard {
+    padding: 20px;
+    background: #fff;
+    color: #000;
+}
+.dashboard h1 {
+    color: #000;
+}
+.monitor-status h2 {
+    color: #000;
+}
+
+
+.dashboard-stats {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 12px;
+    margin: 20px 0;
+}
+
+.stat-card,
+.dashboard-section,
+.event-item {
+    padding: 15px;
+    border: 1px solid #ddd;
+    border-radius: 5px;
+}
+
+.stat-card-value {
+    color: #2563eb;
+    font-size: 24px;
+}
+
+.monitor-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.monitor-table th,
+.monitor-table td {
+    padding: 10px;
+    border-bottom: 1px solid #ddd;
+    text-align: left;
+}
+
+.status-active { color: green; }
+.status-inactive { color: red; }
+
+.events-filters button {
+    padding: 7px 10px;
+    margin-right: 5px;
+    border: 1px solid #ddd;
+    background: white;
+    border-radius: 4px;
+    color: #000;
+}
+
+.events-filters .filter-active {
+    background: #2563eb;
+    color: white;
+}

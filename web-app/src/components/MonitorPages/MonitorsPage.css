@@ -1,0 +1,59 @@
+
+.monitors-page {
+    padding: 20px;
+    background: #fff;
+    color: #000;
+}
+
+.monitor-form,
+.monitor-card {
+    padding: 15px;
+    margin: 15px 0;
+    border: 1px solid #ddd;
+    border-radius: 5px;
+}
+
+.monitor-form input:not([type="checkbox"]) {
+    padding: 8px;
+    margin: 8px 0;
+    border: 1px solid #ddd;
+}
+
+.monitor-form label {
+    display: block;
+    margin: 10px 0;
+}
+
+.monitor-form input[type="checkbox"] {
+    margin-right: 8px;
+}
+
+.monitors-page button {
+    padding: 8px 12px;
+    margin: 5px;
+    border: none;
+    border-radius: 4px;
+    background: #2563eb;
+    color: #fff;
+}
+
+.monitor-card table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.monitor-card th,
+.monitor-card td {
+    padding: 10px;
+    border-bottom: 1px solid #ddd;
+    text-align: left;
+}
+
+.monitor-card summary {
+    margin: 10px 0;
+    cursor: pointer;
+}
+
+.monitor-card h3 {
+    color: #000;
+}

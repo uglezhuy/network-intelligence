@@ -1,7 +1,7 @@
 import { useState } from "react";
 import ResoltScan from "./ResoltScan";
 import { API_BASE } from "../../api";
-
+import "./ScanPage.css";
 type ScanPageProps = {
   page: string;
 };
@@ -44,38 +44,50 @@ function ScanPage({ page }: ScanPageProps) {
   }
   console.log("Результат чекбокса", includeSubdomains);
   return (
-    <aside>
-      <div>
+      <div className="scan-page">
         <h1>{page}</h1>
 
-        <div>Введите URL для сканирования</div>
+        <section className="scan-form">
+          <h2>Параметры сканирования</h2>
 
-        <input
-          type="text"
-          value={URL}
-          onChange={(event) => setURL(event.target.value)}
-        />
-        <label>
+          <p>Введите URL для сканирования</p>
+
           <input
-            type="checkbox"
-            id="myCheck"
-            checked={includeSubdomains}
-            onChange={(e) => setIncludeSubdomains(e.target.checked)}
+              className="scan-input"
+              type="text"
+              value={URL}
+              onChange={(event) => setURL(event.target.value)}
+              placeholder="example.com"
           />
-          Включить поиск поддоменов (скрость запроса значительно увеличивается и
-          работа не гарнтироввана// https://crt.sh/ стрый api новый новый
-          https://crt.sh/?q=%25.URL.com&output=json.) )
-        </label>
+
+          <label className="scan-checkbox">
+            <input
+                type="checkbox"
+                checked={includeSubdomains}
+                onChange={(e) => setIncludeSubdomains(e.target.checked)}
+            />
+            Искать поддомены (сканирование займёт больше времени)
+          </label>
+
+          <p>
+            Поддомены ищутся по архивам ранее выданных тлс.
+            Для поиска используется сервис CT Logs. Также можно использовать
+            crt.sh  он может находить больше поддоменов, но работает менее стабильно
+          </p>
+
+          <button className="scan-button" onClick={scan}>
+            Сканировать
+          </button>
+        </section>
+
+        <h2 className="scan-result-title">Результат сканирования</h2>
+
+        <ResoltScan
+            resultScan={resultScan}
+            subdomains={subdomains}
+            details={details}
+        />
       </div>
-      <button onClick={scan}>Сканировать</button>
-      <div>Результат сканирования:</div>
-      <ResoltScan
-        resultScan={resultScan}
-        subdomains={subdomains}
-        details={details}
-      />{" "}
-    </aside>
-  );
-}
+  );}
 
 export default ScanPage;

@@ -2,6 +2,7 @@ import ResoltMonitorScan from "./ResoltMonitorScan";
 
 import { useEffect, useState } from "react";
 import { API_BASE } from "../../api";
+import "./MonitorsPage.css";
 
 type MonitorsPageProps = {
   page: string;
@@ -180,12 +181,12 @@ function MonitorsPage({ page }: MonitorsPageProps) {
   }, []);
 
   return (
-    <>
+      <div className="monitors-page">
       <h1>{page}</h1>
       <div>
-        Активные моинторы на id ${TEST_USER_ID} захаржено {}
+        Активные моинторы на id ${TEST_USER_ID} захаржено (тетовая версия) {}
       </div>
-      <div>
+        <div className="monitor-form">
         {page}
         <div>Введите URL для мониторинга </div>
         <input
@@ -206,9 +207,9 @@ function MonitorsPage({ page }: MonitorsPageProps) {
             checked={includeSubdomains}
             onChange={(e) => setIncludeSubdomains(e.target.checked)}
           />
-          Включить поиск поддоменов (скрость запроса значительно увеличивается и
-          работа не гарнтироввана// https://crt.sh/ стрый api новый новый
-          https://crt.sh/?q=%25.URL.com&output=json.) )
+          Включить поиск поддоменов ( Поддомены ищутся по архивам ранее выданных тлс.
+          Для поиска используется сервис CT Logs. Также можно использовать
+          crt.sh  он может находить больше поддоменов, но работает менее стабильно)
         </label>
         {includeSubdomains && (
           <div>
@@ -223,7 +224,7 @@ function MonitorsPage({ page }: MonitorsPageProps) {
             />
           </div>
         )}
-        <hr />
+
         <div>
           <div>Уведомления в Telegram</div>
 
@@ -250,8 +251,7 @@ function MonitorsPage({ page }: MonitorsPageProps) {
             />
             События
           </label>
-          <hr />
-          <hr />
+
           <div> Параметры событий </div>
 
 
@@ -298,7 +298,7 @@ function MonitorsPage({ page }: MonitorsPageProps) {
 
           <div>
             <label>
-Измение отрытиых портов              <input
+                  Измение отрытиых портов              <input
                   type="checkbox"
                   checked={portsState}
                   onChange={(event) =>
@@ -343,31 +343,20 @@ function MonitorsPage({ page }: MonitorsPageProps) {
                     SetDnsInfoState(event.target.checked)
                 }
             />
-
-
             </label>
-
-
           </div>
 
-
-
-
-
-
-          <hr />
-          <hr />
         </div>
-        <hr />
+
 
         <button onClick={() => insertMonitorURL(min)}>Мониторить</button>{" "}
       </div>
-      <hr />
+
       <h2>Мои мониторы</h2>
 
-      {resultMyMonitors.map((monitor) => (
-        <div key={monitor.id}>
-          <hr />
+        {resultMyMonitors.map((monitor) => (
+            <div className="monitor-card" key={monitor.id}>
+
 
           {/* Основная информация */}
           <h3>
@@ -474,7 +463,7 @@ function MonitorsPage({ page }: MonitorsPageProps) {
       ))}
 
       <ResoltMonitorScan page={page} monitorId={selectedMonitorId} />
-    </>
+      </div>
   );
 }
 

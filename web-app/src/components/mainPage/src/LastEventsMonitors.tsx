@@ -30,49 +30,62 @@ function LastEventsMonitors({ monitorsUser }: LastEventsMonitorsProps) {
   }, [selectedMonitor]);
 
   return (
-    <div>
-      <div>Последние события</div>
+      <div className="monitor-status">
+        <h2>Последние события</h2>
+        <p>Изменения и уведомления отслеживаемых ресурсов</p>
 
-      <div>
-        <button onClick={() => setSelectedMonitor(null)}> Все</button>
-        {monitorsUser.map(function (monitor) {
-          return (
-            <button
-              key={monitor.id}
-              onClick={() => setSelectedMonitor(monitor)}
-            >
-              {monitor.target}
-            </button>
-          );
-        })}
+        <div className="events-filters">
+          <button
+              className={selectedMonitor === null ? "filter-active" : ""}
+              onClick={() => setSelectedMonitor(null)}
+          >
+            Все мониторы
+          </button>
+
+          {monitorsUser.map((monitor) => (
+              <button
+                  key={monitor.id}
+                  className={selectedMonitor?.id === monitor.id ? "filter-active" : ""}
+                  onClick={() => setSelectedMonitor(monitor)}
+              >
+                {monitor.target}
+              </button>
+          ))}
+        </div>
+
         {selectedMonitor === null ? (
-          <>
-            <div>Последние события всех мониторов</div>
-          </>
-        ) : (
-          <>
-            <div>Последнее событие монитора {selectedMonitor.target}</div>
-            <div>Статус: {selectedMonitor.status}</div>
-            <div> Интервал: {selectedMonitor.interval_minutes} минут</div>
             <div>
-              <div>События:</div>
-              {resultMonitor.map(function (result) {
-                return (
-                  <div key={result.id}>
-                    <div>Параметр: {result.parameter}</div>
-                    <div>Дата: {result.created_at}</div>
-                    <div>
-                      {result.old_value} → {result.new_value}
-                    </div>
-                  </div>
-                );
-              })}
+              <h3>Все события мониторов</h3>
+              <p>Выберите конкретный монитор для просмотра его изменений.</p>
             </div>
-          </>
-        )}{" "}
+        ) : (
+            <div>
+              <h3>{selectedMonitor.target}</h3>
+
+              <p>
+                Статус: {selectedMonitor.status}
+                <br />
+                Интервал: {selectedMonitor.interval_minutes} минут
+              </p>
+
+              {resultMonitor.map((result) => (
+                  <div className="event-item" key={result.id}>
+                    <strong>{result.parameter}</strong>
+
+                    <p>{new Date(result.created_at).toLocaleString("ru-RU")}</p>
+
+                    <p>
+                      {result.old_value} → {result.new_value}
+                    </p>
+                  </div>
+              ))}
+
+              {resultMonitor.length === 0 && (
+                  <p>Событий пока нет.</p>
+              )}
+            </div>
+        )}
       </div>
-    </div>
-  );
-}
+  );}
 
 export default LastEventsMonitors;

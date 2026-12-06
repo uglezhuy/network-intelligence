@@ -1,27 +1,39 @@
+import "./Sidebar.css";
+
 type SidebarProps = {
-  setPage: (page: string) => void;
+    setPage: (page: string) => void;
+    activePage: string;
 };
 
-function Sidebar({ setPage }: SidebarProps) {
-  return (
-    <aside>
-      <div>NETWORK INTELLIGENCE</div>
+function Sidebar({ setPage, activePage }: SidebarProps) {
+    const pages = [
+        "Главная",
+        "Сканирование",
+        "Мониторы",
+        "События",
+        "Настройки",
+        "Чат комюнити"
+    ];
 
-      <nav>
-        <button onClick={() => setPage("Главная")}>Главная</button>
+    return (
+        <aside className="sidebar">
+            <div className="sidebar-title">
+                NETWORK INTELLIGENCE
+            </div>
 
-        <button onClick={() => setPage("Сканирование")}>Сканирование</button>
-
-        <button onClick={() => setPage("Мониторы")}>Мониторы</button>
-
-        <button onClick={() => setPage("События")}>События</button>
-
-        <button onClick={() => setPage("Настройки")}>Настройки</button>
-
-        <button onClick={() => setPage("Чат комюнити")}>Чат комюнити</button>
-      </nav>
-    </aside>
-  );
+            <nav className="sidebar-nav">
+                {pages.map((item) => (
+                    <button
+                        key={item}
+                        className={activePage === item ? "sidebar-active" : ""}
+                        onClick={() => setPage(item)}
+                    >
+                        {item}
+                    </button>
+                ))}
+            </nav>
+        </aside>
+    );
 }
 
 export default Sidebar;

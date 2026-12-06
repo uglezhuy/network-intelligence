@@ -4,6 +4,8 @@ import MonitorStatusTable from "./src/MonitorStatusTable";
 import { API_BASE } from "../../api";
 import { useEffect, useState } from "react";
 
+import "./Dashboard.css";
+
 type DashboardProps = {
   page: string;
 };
@@ -126,48 +128,53 @@ function Dashboard({ page }: DashboardProps) {
   ).length;
 
   return (
-    <aside>
-      <h1>{page}</h1>
-      <div>Состояние ресурсов и последние изменения</div>
+      <main className="dashboard">
+        <h1>{page}</h1>
+        <p>Состояние ресурсов и последние изменения</p>
 
-      <div>
-        <StatCard
-          title="Мониторы"
-          value={totalMonitors}
-          description={`${activeMonitors} активных, ${inactiveMonitors} неактивных`}
-        />
+        <section className="dashboard-stats">
+          <StatCard
+              title="Мониторы"
+              value={totalMonitors}
+              description={`${activeMonitors} активных, ${inactiveMonitors} неактивных`}
+          />
 
-        <StatCard
-          title="Доступность мониторов"
-          value={availability !== null ? `${availability.toFixed(1)}%` : "—"}
-          description="за 24 часа"
-        />
+          <StatCard
+              title="Доступность мониторов"
+              value={availability !== null ? `${availability.toFixed(1)}%` : "—"}
+              description="За последние 24 часа"
+          />
 
-        <StatCard
-          title="Сканирований"
-          value={scanCount}
-          description="за всё время"
-        />
+          <StatCard
+              title="Сканирований"
+              value={scanCount}
+              description="За всё время"
+          />
 
-        <StatCard
-          title="События"
-          value={eventCount}
-          description="за всё время"
-        />
+          <StatCard
+              title="События"
+              value={eventCount}
+              description="За всё время"
+          />
 
-        <StatCard
-          title="Среднее время ответа"
-          value={AvaveraveResponseTime}
-          description="за последнии 24 часа"
-        />
-      </div>
-      <div>Краткая сводка по отслеживаемым ресурсам </div>
-      <MonitorStatusTable smollInfoMonitors={smollInfoMonitors} />
+          <StatCard
+              title="Среднее время ответа"
+              value={AvaveraveResponseTime}
+              description="За последние 24 часа"
+          />
+        </section>
 
-      <LastEventsMonitors monitorsUser={MyMonitors} events={events} />
-      <div></div>
-    </aside>
-  );
-}
+        <section className="dashboard-section">
+          <MonitorStatusTable smollInfoMonitors={smollInfoMonitors} />
+        </section>
+
+        <section className="dashboard-section">
+          <LastEventsMonitors
+              monitorsUser={MyMonitors}
+              events={events}
+          />
+        </section>
+      </main>
+  );}
 
 export default Dashboard;

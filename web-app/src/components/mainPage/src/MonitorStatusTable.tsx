@@ -14,63 +14,68 @@ type MonitorStatusTableProps = {
 
 function MonitorStatusTable({ smollInfoMonitors }: MonitorStatusTableProps) {
   return (
-    <div>
-      <h2>Состояние мониторов</h2>
-      <p>Краткая сводка по отслеживаемым ресурсам</p>
+      <div className="monitor-status">
+        <h2>Состояние мониторов</h2>
+        <p>Краткая сводка по отслеживаемым ресурсам</p>
 
-      <table>
-        <thead>
+        <table className="monitor-table">
+          <thead>
           <tr>
             <th>Ресурс</th>
             <th>Состояние</th>
-            <th>Интервал скинирования</th>
+            <th>Интервал сканирования</th>
             <th>Доступность</th>
             <th>Средний ответ</th>
             <th>Последняя проверка</th>
           </tr>
-        </thead>
+          </thead>
 
-        <tbody>
+          <tbody>
           {smollInfoMonitors.map((monitor) => (
-            <tr key={monitor.monitorId}>
-              <td>{monitor.target}</td>
+              <tr key={monitor.monitorId}>
+                <td>{monitor.target}</td>
 
-              <td>
-                {monitor.status === "active" ? "🟢Активен🟢" : "🔴Остановлен🔴"}
-              </td>
-              <td> {Number(monitor.interval_minutes) * 60} сек.</td>
+                <td>
+                            <span className={
+                                    monitor.status === "active"
+                                        ? "status-active"
+                                        : "status-inactive"
+                                  }>
+                                {monitor.status === "active" ? "Активен" : "Остановлен"}
+                            </span>
+                </td>
 
-              <td>
-                {monitor.availability !== null
-                  ? `${Number(monitor.availability).toFixed(1)}%`
-                  : "Нет данных"}
-              </td>
+                <td>{Number(monitor.interval_minutes) * 60} сек.</td>
 
-              <td>
-                {monitor.averageResponseTime !== null
-                  ? `${Number(monitor.averageResponseTime).toLocaleString("ru-RU")} мс`
-                  : "Нет данных"}
-              </td>
+                <td>
+                  {monitor.availability !== null
+                      ? `${Number(monitor.availability).toFixed(1)}%`
+                      : "Нет данных"}
+                </td>
 
-              <td>
-                {monitor.lastCheckedAt
-                  ? new Date(monitor.lastCheckedAt).toLocaleTimeString(
-                      "ru-RU",
-                      {
-                        hour: "2-digit",
-                        minute: "2-digit",
-                      },
-                    )
-                  : "Нет проверок"}
-              </td>
-            </tr>
+                <td>
+                  {monitor.averageResponseTime !== null
+                      ? `${Number(monitor.averageResponseTime).toLocaleString("ru-RU")} мс`
+                      : "Нет данных"}
+                </td>
+
+                <td>
+                  {monitor.lastCheckedAt
+                      ? new Date(monitor.lastCheckedAt).toLocaleTimeString(
+                          "ru-RU",
+                          { hour: "2-digit", minute: "2-digit" }
+                      )
+                      : "Нет проверок"}
+                </td>
+              </tr>
           ))}
-        </tbody>
-      </table>
+          </tbody>
+        </table>
 
-      {smollInfoMonitors.length === 0 && <p>У вас пока нет мониторов.</p>}
-    </div>
-  );
-}
+        {smollInfoMonitors.length === 0 && (
+            <p>У вас пока нет мониторов.</p>
+        )}
+      </div>
+  );}
 
 export default MonitorStatusTable;
