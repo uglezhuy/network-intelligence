@@ -8,6 +8,19 @@ type MonitorsPageProps = {
   page: string;
 };
 
+type MonitorStatistics = {
+  monitorId: number;
+  target: string;
+  status: string;
+  interval_minutes: number | string;
+  totalChecks: number;
+  availability: number | null;
+  averageResponseTime: number | null;
+  lastResponseTime: number | null;
+  lastCheckedAt: string | null;
+  lastHttpStatus: number | null;
+};
+
 const TEST_USER_ID = 503362430; //временный тг айди  для тестов
 
 function MonitorsPage({ page }: MonitorsPageProps) {
@@ -74,17 +87,14 @@ function MonitorsPage({ page }: MonitorsPageProps) {
     [],
   );
 
+  const [monitorStatistics, setMonitorStatistics] =
+      useState<MonitorStatistics[]>([]);
+
   const [selectedMonitorId, setSelectedMonitorId] = useState<number | null>(
     null,
   );
 
-  async function ShowMonitorsALL() {
-    const response = await fetch(
-      `${API_BASE}/api/monitorsUser/${TEST_USER_ID}`, // временный тестовый ID
-    );
-    const data = await response.json();
-    setResultMyMonitors(data);
-  }
+
   function insertMonitorURL(min: number) {
     console.log("Добавление монитора:", URL, min);
     console.log(
@@ -180,289 +190,435 @@ function MonitorsPage({ page }: MonitorsPageProps) {
     ShowMonitorsALL();
   }, []);
 
+
+  async function ShowMonitorsALL() {
+    try {
+      // Получаем список мониторов пользователя
+      const response = await fetch(
+          `${API_BASE}/api/monitorsUser/${TEST_USER_ID}`,
+      );
+
+      if (!response.ok) {
+        throw new Error("Ошибка получения списка мониторов");
+      }
+
+      const data: ResultMyMonitor[] = await response.json();
+
+      setResultMyMonitors(data);
+
+      // Получаем статистику каждого монитора
+      const statistics = await Promise.all(
+          data.map(async (monitor) => {
+            try {
+              const response = await fetch(
+                  `${API_BASE}/api/monitorStatistics/${monitor.id}`,
+              );
+
+              if (!response.ok) {
+                throw new Error(
+                    `Ошибка статистики монитора ${monitor.id}`,
+                );
+              }
+
+              return await response.json() as MonitorStatistics;
+
+            } catch (error) {
+              console.error(
+                  `Ошибка загрузки статистики ${monitor.id}:`,
+                  error,
+              );
+
+              return {
+                monitorId: monitor.id,
+                target: monitor.target,
+                status: monitor.status,
+                interval_minutes: monitor.interval_minutes,
+                totalChecks: 0,
+                availability: null,
+                averageResponseTime: null,
+                lastResponseTime: null,
+                lastCheckedAt: null,
+                lastHttpStatus: null,
+              };
+            }
+          }),
+      );
+
+      setMonitorStatistics(statistics);
+
+    } catch (error) {
+      console.error("ShowMonitorsALL:", error);
+    }
+  }
+
+
+
   return (
       <div className="monitors-page">
-      <h1>{page}</h1>
-      <div>
-        Активные моинторы на id ${TEST_USER_ID} захаржено (тетовая версия) {}
-      </div>
-        <div className="monitor-form">
-        {page}
-        <div>Введите URL для мониторинга </div>
-        <input
-          type="text"
-          value={URL}
-          onChange={(event) => setURL(event.target.value)}
-        />
-        <div>Введите интервал в минутах </div>
-        <input
-          type="number"
-          value={min}
-          onChange={(event) => setMin(Number(event.target.value))}
-        />
-        <label>
-          <input
-            type="checkbox"
-            id="myCheck"
-            checked={includeSubdomains}
-            onChange={(e) => setIncludeSubdomains(e.target.checked)}
-          />
-          Включить поиск поддоменов ( Поддомены ищутся по архивам ранее выданных тлс.
-          Для поиска используется сервис CT Logs. Также можно использовать
-          crt.sh  он может находить больше поддоменов, но работает менее стабильно)
-        </label>
-        {includeSubdomains && (
-          <div>
-            <div>
-              Введите интервал для api crt.sh (поиск поддомнов по сертификатам
-              огрничения api 5 запросов в минуту){" "}
-            </div>
-            <input
-              type="number"
-              value={minCrtSh}
-              onChange={(event) => setMinCrtSh(Number(event.target.value))}
-            />
-          </div>
-        )}
+        <h1>{page}</h1>
 
         <div>
-          <div>Уведомления в Telegram</div>
-
-          <label>
-            <input
-              type="checkbox"
-              checked={TgSendMonitorNotifications}
-              onChange={(event) =>
-                TgSetSendMonitorNotifications(event.target.checked)
-              }
-            />
-            Результаты проверок
-          </label>
-
-          <div>Получать уведомление после каждой проверки</div>
-
-          <label>
-            <input
-              type="checkbox"
-              checked={TgSendEventNotifications}
-              onChange={(event) =>
-                TgSetSendEventNotifications(event.target.checked)
-              }
-            />
-            События
-          </label>
-
-          <div> Параметры событий </div>
-
-
-        <div>
-          <label>
-            Максимальная задержка в ms
-            <input
-                type="checkbox"
-                checked={responseTimeState}
-                onChange={(event) =>
-                    SetResponseTimeState(event.target.checked)
-                }
-            />
-            <input
-                type="number"
-                value={responseTime}
-                onChange={(event) => SetResponseTime(Number(event.target.value))}
-            />
-          </label>
-
+          Активные мониторы на ID {TEST_USER_ID} (тестовая версия)
         </div>
 
-          <div>
+        <div className="monitor-form">
+          {page}
+
+          <div>Введите URL для мониторинга</div>
+          <input
+              type="text"
+              value={URL}
+              onChange={(event) => setURL(event.target.value)}
+          />
+
+          <div>Введите интервал в минутах</div>
+          <input
+              type="number"
+              value={min}
+              onChange={(event) => setMin(Number(event.target.value))}
+          />
+
           <label>
-            Изменниение в размере тела BodySize между последними сканами
             <input
                 type="checkbox"
-                checked={bodySizeState}
+                id="myCheck"
+                checked={includeSubdomains}
                 onChange={(event) =>
-                    SetBodySizeState(event.target.checked)
+                    setIncludeSubdomains(event.target.checked)
                 }
             />
-
-            <input
-                type="number"
-                value={BodySize}
-                onChange={(event) => SetBodySize(Number(event.target.value))}
-            />
+            Включить поиск поддоменов (Поддомены ищутся по архивам
+            ранее выданных TLS-сертификатов. Для поиска используется
+            CT Logs. Также можно использовать crt.sh.)
           </label>
-          </div>
 
-
-
+          {includeSubdomains && (
+              <div>
+                <div>
+                  Интервал для API crt.sh (ограничение API — 5 запросов в минуту)
+                </div>
+                <input
+                    type="number"
+                    value={minCrtSh}
+                    onChange={(event) =>
+                        setMinCrtSh(Number(event.target.value))
+                    }
+                />
+              </div>
+          )}
 
           <div>
+            <div>Уведомления в Telegram</div>
+
             <label>
-                  Измение отрытиых портов              <input
+              <input
                   type="checkbox"
-                  checked={portsState}
+                  checked={TgSendMonitorNotifications}
                   onChange={(event) =>
-                      SetPortsState(event.target.checked)
+                      TgSetSendMonitorNotifications(event.target.checked)
                   }
               />
-
-
+              Результаты проверок
             </label>
 
+            <div>Получать уведомление после каждой проверки</div>
 
-          </div>
-
-
-
-
-
-          <div>
             <label>
-              Измение статуса сервера         <input
-                type="checkbox"
-                checked={serverStatusState}
-                onChange={(event) =>
-                    SetServerStatusState(event.target.checked)
-                }
-            />
-
-
+              <input
+                  type="checkbox"
+                  checked={TgSendEventNotifications}
+                  onChange={(event) =>
+                      TgSetSendEventNotifications(event.target.checked)
+                  }
+              />
+              События
             </label>
 
+            <div>Параметры событий</div>
 
+            <div>
+              <label>
+                Максимальная задержка (мс)
+                <input
+                    type="checkbox"
+                    checked={responseTimeState}
+                    onChange={(event) =>
+                        SetResponseTimeState(event.target.checked)
+                    }
+                />
+                <input
+                    type="number"
+                    value={responseTime}
+                    onChange={(event) =>
+                        SetResponseTime(Number(event.target.value))
+                    }
+                />
+              </label>
+            </div>
+
+            <div>
+              <label>
+                Изменение размера тела BodySize между последними сканированиями
+                <input
+                    type="checkbox"
+                    checked={bodySizeState}
+                    onChange={(event) =>
+                        SetBodySizeState(event.target.checked)
+                    }
+                />
+                <input
+                    type="number"
+                    value={BodySize}
+                    onChange={(event) =>
+                        SetBodySize(Number(event.target.value))
+                    }
+                />
+              </label>
+            </div>
+
+            <div>
+              <label>
+                Изменение открытых портов
+                <input
+                    type="checkbox"
+                    checked={portsState}
+                    onChange={(event) =>
+                        SetPortsState(event.target.checked)
+                    }
+                />
+              </label>
+            </div>
+
+            <div>
+              <label>
+                Изменение статуса сервера
+                <input
+                    type="checkbox"
+                    checked={serverStatusState}
+                    onChange={(event) =>
+                        SetServerStatusState(event.target.checked)
+                    }
+                />
+              </label>
+            </div>
+
+            <div>
+              <label>
+                Изменение DNS IPv4
+                <input
+                    type="checkbox"
+                    checked={DnsInfoState}
+                    onChange={(event) =>
+                        SetDnsInfoState(event.target.checked)
+                    }
+                />
+              </label>
+            </div>
           </div>
 
-
-
-          <div>
-            <label>
-              Измение dnsInfoIPv4         <input
-                type="checkbox"
-                checked={DnsInfoState}
-                onChange={(event) =>
-                    SetDnsInfoState(event.target.checked)
-                }
-            />
-            </label>
-          </div>
-
+          <button onClick={() => insertMonitorURL(min)}>
+            Мониторить
+          </button>
         </div>
 
+        <h2>Мои мониторы</h2>
 
-        <button onClick={() => insertMonitorURL(min)}>Мониторить</button>{" "}
-      </div>
+        {resultMyMonitors.map((monitor) => {
+          const statistics = monitorStatistics.find(
+              (item) => item.monitorId === monitor.id,
+          );
 
-      <h2>Мои мониторы</h2>
+          return (
+              <div className="monitor-card" key={monitor.id}>
+                {/* Основная информация */}
 
-        {resultMyMonitors.map((monitor) => (
-            <div className="monitor-card" key={monitor.id}>
+                <h3>
+                  #{monitor.id} — {monitor.target}
+                </h3>
 
+                <div>
+                  Статус:{" "}
+                  {monitor.status === "active"
+                      ? "🟢 Активен"
+                      : "🔴 Остановлен"}
+                </div>
 
-          {/* Основная информация */}
-          <h3>
-            #{monitor.id} — {monitor.target}
-          </h3>
+                <div>
+                  Интервал проверки: {monitor.interval_minutes} мин
+                </div>
 
-          <div>
-            Статус:{" "}
-            {monitor.status === "active" ? "🟢 Активен" : "🔴 Остановлен"}
-          </div>
+                {/* Статистика мониторинга */}
 
-          <div>Интервал проверки: {monitor.interval_minutes} мин</div>
+                <summary>Статистика мониторинга</summary>
 
-          {/* Основная статистика за всё время  api/monitorHistory*/}
+                <table>
+                  <thead>
+                  <tr>
+                    <th>Показатель</th>
+                    <th>Значение</th>
+                  </tr>
+                  </thead>
 
-          <summary>Статистика мониторинга</summary>
+                  <tbody>
+                  <tr>
+                    <td>ID монитора</td>
+                    <td>{statistics?.monitorId ?? monitor.id}</td>
+                  </tr>
 
-          <div>
-            Всего проверок: ***{/* количество проверок api/monitorHistory */}
-          </div>
+                  <tr>
+                    <td>Проверяемый адрес</td>
+                    <td>{statistics?.target ?? monitor.target}</td>
+                  </tr>
 
-          <div>Обычных сканирований: 24****</div>
+                  <tr>
+                    <td>Статус мониторинга</td>
+                    <td>
+                      {statistics?.status === "active"
+                          ? "🟢 Активен"
+                          : statistics?.status === "stopped"
+                              ? "🔴 Остановлен"
+                              : "Загрузка..."}
+                    </td>
+                  </tr>
 
-          <div>Поисков поддоменов: 8****</div>
+                  <tr>
+                    <td>Интервал проверки</td>
+                    <td>
+                      {statistics
+                          ? `${statistics.interval_minutes} мин`
+                          : "Загрузка..."}
+                    </td>
+                  </tr>
 
-          <div>
-            Доступность: ***{/* процент доступности  api/monitorHistory*/}%
-          </div>
+                  <tr>
+                    <td>Всего проверок</td>
+                    <td>
+                      {statistics?.totalChecks ?? "Загрузка..."}
+                    </td>
+                  </tr>
 
-          <div>
-            Среднее время ответа: ***{/* среднее время  api/monitorHistory*/} мс
-          </div>
+                  <tr>
+                    <td>Доступность</td>
+                    <td>
+                      {statistics?.availability != null
+                          ? `${statistics.availability.toFixed(2)}%`
+                          : "Нет данных"}
+                    </td>
+                  </tr>
 
-          <div>
-            Последняя проверка:{" "}
-            {/* дата последней проверки  api/monitorHistory*/}
-          </div>
+                  <tr>
+                    <td>Среднее время ответа</td>
+                    <td>
+                      {statistics?.averageResponseTime != null
+                          ? `${statistics.averageResponseTime} мс`
+                          : "Нет данных"}
+                    </td>
+                  </tr>
 
-          <table>
-            <thead>
-              <tr>
-                <th>Последняя проверка</th>
-                <th>HTTP</th>
-                <th>Поддомены</th>
-                <th>Задержка</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td>09.10.2026, 13:40 ***</td>
-                <td>200***</td>
-                <td>17***</td>
-                <td>231*** мс</td>
-              </tr>
-            </tbody>
-          </table>
+                  <tr>
+                    <td>Последнее время ответа</td>
+                    <td>
+                      {statistics?.lastResponseTime != null
+                          ? `${statistics.lastResponseTime} мс`
+                          : "Нет данных"}
+                    </td>
+                  </tr>
 
-          <summary>Настройки уведомлений</summary>
+                  <tr>
+                    <td>Последний HTTP-статус</td>
+                    <td>
+                      {statistics?.lastHttpStatus ?? "Нет данных"}
+                    </td>
+                  </tr>
 
-          <table>
-            <thead>
-              <tr>
-                <th>Платформа</th>
-                <th>Результаты проверок</th>
-                <th>События</th>
-              </tr>
-            </thead>
+                  <tr>
+                    <td>Последняя проверка</td>
+                    <td>
+                      {statistics?.lastCheckedAt
+                          ? new Date(
+                              statistics.lastCheckedAt,
+                          ).toLocaleString("ru-RU")
+                          : "Нет проверок"}
+                    </td>
+                  </tr>
+                  </tbody>
+                </table>
 
-            <tbody>
-              <tr>
-                <td>Telegram</td>
-                <td>
-                  {monitor.send_monitor_notificationsTG
-                    ? "Включены"
-                    : "Выключены"}
-                </td>
-                <td>
-                  {monitor.send_event_notificationsTG
-                    ? "Включены"
-                    : "Выключены"}
-                </td>
-              </tr>
+                {/* Настройки уведомлений */}
 
+                <summary>Настройки уведомлений</summary>
 
-            </tbody>
-          </table>
+                <table>
+                  <thead>
+                  <tr>
+                    <th>Платформа</th>
+                    <th>Результаты проверок</th>
+                    <th>События</th>
+                  </tr>
+                  </thead>
 
-          <p>
-            <button onClick={() => setSelectedMonitorId(monitor.id)}>
-              Отобразить данные
-            </button>{" "}
-            {monitor.status === "active" ? (
-              <button onClick={() => stopMonitorID(monitor.id)}>
-                Остановить
-              </button>
-            ) : (
-              <button onClick={() => StartMonitorID(monitor.id)}>
-                Запустить
-              </button>
-            )}{" "}
-            <button onClick={() => deleteMonitorID(monitor.id)}>Удалить</button>
-          </p>
-        </div>
-      ))}
+                  <tbody>
+                  <tr>
+                    <td>Telegram</td>
+                    <td>
+                      {monitor.send_monitor_notificationsTG
+                          ? "Включены"
+                          : "Выключены"}
+                    </td>
+                    <td>
+                      {monitor.send_event_notificationsTG
+                          ? "Включены"
+                          : "Выключены"}
+                    </td>
+                  </tr>
 
-      <ResoltMonitorScan page={page} monitorId={selectedMonitorId} />
+                  <tr>
+                    <td>MAX</td>
+                    <td>
+                      {monitor.send_monitor_notificationsMAX
+                          ? "Включены"
+                          : "Выключены"}
+                    </td>
+                    <td>
+                      {monitor.send_event_notificationsMAX
+                          ? "Включены"
+                          : "Выключены"}
+                    </td>
+                  </tr>
+                  </tbody>
+                </table>
+
+                {/* Управление монитором */}
+
+                <p>
+                  <button
+                      onClick={() => setSelectedMonitorId(monitor.id)}
+                  >
+                    Отобразить данные
+                  </button>{" "}
+
+                  {monitor.status === "active" ? (
+                      <button onClick={() => stopMonitorID(monitor.id)}>
+                        Остановить
+                      </button>
+                  ) : (
+                      <button onClick={() => StartMonitorID(monitor.id)}>
+                        Запустить
+                      </button>
+                  )}{" "}
+
+                  <button onClick={() => deleteMonitorID(monitor.id)}>
+                    Удалить
+                  </button>
+                </p>
+              </div>
+          );
+        })}
+
+        <ResoltMonitorScan
+            page={page}
+            monitorId={selectedMonitorId}
+        />
       </div>
   );
 }

@@ -507,4 +507,179 @@ export class MonitorService {
             );
         }
     }
+
+
+    // Получение статистики конкретного монитора
+// Получение статистики конкретного монитора
+// Получение статистики конкретного монитора
+    async getMonitorStatistics(monitorId: number) {
+
+        if (!Number.isSafeInteger(monitorId) || monitorId <= 0) {
+            throw new BadRequestException(
+                'Некорректный ID монитора',
+            );
+        }
+
+        try {
+            // Получаем сам монитор
+            const monitor = await this.prisma.monitors.findUnique({
+                where: {
+                    id: monitorId,
+                },
+            });
+
+            if (!monitor) {
+                throw new BadRequestException(
+                    'Монитор не найден',
+                );
+            }
+
+            // Общее количество всех проверок
+            const totalChecks = await this.prisma.monitor_results.count({
+                where: {
+                    monitor_id: monitorId,
+                },
+            });
+
+            // Получаем статистику обычных HTTP-проверок
+            const statistics = await this.prisma.$queryRaw<
+                {
+                    availability: number | null;
+                    averageResponseTime: number | null;
+                    lastResponseTime: number | null;
+                    lastCheckedAt: Date | null;
+                    lastHttpStatus: number | bigint | null;                }[]
+            >`
+            SELECT
+                CAST(
+                    ROUND(
+                        100.0 * SUM(
+                            CASE
+                                WHEN CAST(
+                                    JSON_UNQUOTE(
+                                        JSON_EXTRACT(data, '$.http.status')
+                                    ) AS UNSIGNED
+                                ) BETWEEN 200 AND 399
+                                THEN 1 ELSE 0
+                            END
+                        ) / NULLIF(COUNT(*), 0),
+                        1
+                    ) AS DOUBLE
+                ) AS availability,
+
+                CAST(
+                    ROUND(
+                        AVG(
+                            CAST(
+                                JSON_UNQUOTE(
+                                    JSON_EXTRACT(data, '$.http.responseTime')
+                                ) AS DECIMAL(10, 2)
+                            )
+                        ),
+                        0
+                    ) AS DOUBLE
+                ) AS averageResponseTime,
+
+                CAST((
+                    SELECT
+                        JSON_UNQUOTE(
+                            JSON_EXTRACT(data, '$.http.responseTime')
+                        )
+                    FROM monitor_results
+                    WHERE monitor_id = ${monitorId}
+                      AND result_type = 'monitor'
+                    ORDER BY created_at DESC
+                    LIMIT 1
+                ) AS DOUBLE) AS lastResponseTime,
+
+                (
+                    SELECT created_at
+                    FROM monitor_results
+                    WHERE monitor_id = ${monitorId}
+                      AND result_type = 'monitor'
+                    ORDER BY created_at DESC
+                    LIMIT 1
+                ) AS lastCheckedAt,
+
+                (
+                    SELECT
+                        CAST(
+                            JSON_UNQUOTE(
+                                JSON_EXTRACT(data, '$.http.status')
+                            ) AS SIGNED
+                        )
+                    FROM monitor_results
+                    WHERE monitor_id = ${monitorId}
+                      AND result_type = 'monitor'
+                    ORDER BY created_at DESC
+                    LIMIT 1
+                ) AS lastHttpStatus
+
+            FROM monitor_results
+            WHERE monitor_id = ${monitorId}
+              AND result_type = 'monitor'
+        `;
+
+            const result = statistics[0];
+
+            return {
+                monitorId: monitor.id,
+                target: monitor.target,
+                status: monitor.status,
+                interval_minutes: monitor.interval_minutes.toString(),
+
+                totalChecks,
+
+                availability:
+                    result?.availability === null ||
+                    result?.availability === undefined
+                        ? null
+                        : Number(result.availability),
+
+                averageResponseTime:
+                    result?.averageResponseTime === null ||
+                    result?.averageResponseTime === undefined
+                        ? null
+                        : Number(result.averageResponseTime),
+
+                lastResponseTime:
+                    result?.lastResponseTime === null ||
+                    result?.lastResponseTime === undefined
+                        ? null
+                        : Number(result.lastResponseTime),
+
+                lastCheckedAt: result?.lastCheckedAt ?? null,
+
+                lastHttpStatus:
+                    result?.lastHttpStatus === null ||
+                    result?.lastHttpStatus === undefined
+                        ? null
+                        : Number(result.lastHttpStatus),
+            };
+
+        } catch (error) {
+            if (error instanceof BadRequestException) {
+                throw error;
+            }
+
+            console.error(
+                'Ошибка получения статистики монитора:',
+                error,
+            );
+
+            throw new InternalServerErrorException(
+                'Ошибка сервера при получении статистики',
+            );
+        }
+    }
+
+
+
+
+
+
+
+
+
+
 }

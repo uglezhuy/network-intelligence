@@ -91,10 +91,13 @@ export class MonitorController {
         );
     }
 
-
-
-
-
-
+    @Get('monitorStatistics/:monitorId')
+    getMonitorStatistics(
+        @Param('monitorId') monitorId: string,
+    ) {
+        return this.monitorService.getMonitorStatistics(
+            Number(monitorId),
+        );
+    }
 
 }
